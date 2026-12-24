@@ -1,0 +1,49 @@
+name: Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+        shell: pwsh
+
+      - name: Build static SPA
+        run: |
+          if (Test-Path "vite.static.config.ts") {
+            npx vite build --config vite.static.config.ts
+          } else {
+            npm run build
+          }
+          if (Test-Path "scripts/make-apk-entry.mjs") {
+            node scripts/make-apk-entry.mjs
+          }
+          if (!(Test-Path "dist/index.html")) {
+            throw "dist/index.html missing after static build";
+          }
+        shell: pwsh
+
+      - name: Prepare & Build Electron Windows EXE
+        run: |
+          node scripts/prepare-electron-win.mjs
+          npm install --no-save electron@33 electron-builder@25 --legacy-peer-deps --no-audit --no-fund
+          npm run electron:dist
+          Get-ChildItem -Path release-win -Recurse -Filter "*.exe" | Select-Object FullName, Length
+        shell: pwsh
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: bashaer-khair-windows-exe
+          path: release-win/**/*.exe
+          if-no-files-found: error
