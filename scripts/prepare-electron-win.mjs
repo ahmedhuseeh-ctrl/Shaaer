@@ -13,6 +13,9 @@ const iconCandidates = [
 const foundIcon = iconCandidates.find((p) => fs.existsSync(p));
 
 pkg.name = "bashayer-khair";
+pkg.version = pkg.version || "1.0.0";
+pkg.description = pkg.description || "Bashayer El-Khair offline retail POS and credit ledger";
+pkg.author = pkg.author || "Mohamed Hamde Abdulla";
 pkg.productName = "Bashayer El-Khair";
 pkg.main = "electron-main.cjs";
 pkg.homepage = "./";
@@ -92,4 +95,4 @@ app.on("window-all-closed", () => {
 `;
 
 fs.writeFileSync(path.join(root, "electron-main.cjs"), mainCode, "utf8");
-console.log("Prepared Electron Windows config. Icon:", winConfig.icon || "default");
+console.log("Prepared Electron Windows config. Version:", pkg.version, "Icon:", winConfig.icon || "default");
