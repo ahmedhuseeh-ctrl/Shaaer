@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { execSync } from "child_process";
 
 const root = process.cwd();
 const pkgPath = path.join(root, "package.json");
@@ -11,6 +12,46 @@ const iconCandidates = [
   path.join(root, "src/assets/icon.png"),
 ];
 const foundIcon = iconCandidates.find((p) => fs.existsSync(p));
+
+function isPngAtLeast256(filePath) {
+  try {
+    const buf = fs.readFileSync(filePath);
+    if (buf.length < 24) return false;
+    const isPng = buf.readUInt32BE(0) === 0x89504e47;
+    if (!isPng) return false;
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    return width >= 256 && height >= 256;
+  } catch {
+    return false;
+  }
+}
+
+let iconForWin = null;
+if (foundIcon) {
+  if (isPngAtLeast256(foundIcon)) {
+    iconForWin = path.relative(root, foundIcon).replace(/\\/g, "/");
+  } else {
+    const outPng = path.join(root, "build-icon-512.png");
+    let resized = false;
+    try {
+      execSync(`ffmpeg -y -i "${foundIcon}" -vf "scale=512:512:flags=lanczos" "${outPng}"`, { stdio: "ignore" });
+      resized = isPngAtLeast256(outPng);
+    } catch {}
+    if (!resized) {
+      try {
+        execSync(
+          `python3 -c "from PIL import Image; im=Image.open('${foundIcon.replace(/\\/g, "/")}').convert('RGBA').resize((512,512)); im.save('${outPng.replace(/\\/g, "/")}')"`,
+          { stdio: "ignore" }
+        );
+        resized = isPngAtLeast256(outPng);
+      } catch {}
+    }
+    if (resized) {
+      iconForWin = "build-icon-512.png";
+    }
+  }
+}
 
 pkg.name = "bashayer-khair";
 pkg.version = pkg.version || "1.0.0";
@@ -30,8 +71,8 @@ const winConfig = {
     { target: "portable", arch: ["x64"] },
   ],
 };
-if (foundIcon) {
-  winConfig.icon = path.relative(root, foundIcon).replace(/\\/g, "/");
+if (iconForWin) {
+  winConfig.icon = iconForWin;
 }
 
 pkg.build = {
