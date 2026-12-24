@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">بشاير الخير</string>
+    <string name="title_activity_main">بشاير الخير</string>
+    <string name="package_name">com.bashayer.alkhair</string>
+    <string name="custom_url_scheme">com.bashayer.alkhair</string>
+</resources>

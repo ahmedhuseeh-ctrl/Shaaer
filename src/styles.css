@@ -1,0 +1,92 @@
+@import "@fontsource/cairo/700.css";
+@import "@fontsource/cairo/800.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f3ecdf;
+  --color-surface: #fffaf3;
+  --color-ink: #1c1410;
+  --color-primary: #9e1b2e;
+  --color-gold: #b6892e;
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", tahoma, sans-serif;
+  --font-display: Cairo, "IBM Plex Sans Arabic", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes boot-slide {
+  from {
+    transform: translateX(60%);
+  }
+  to {
+    transform: translateX(-160%);
+  }
+}
+
+.boot-bar {
+  animation: boot-slide 1.15s ease-in-out infinite;
+}
+
+.vault-hidden .tabular-nums {
+  filter: blur(8px);
+  user-select: none;
+}
+.scroll-x {
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-bar {
+    animation: none;
+    transform: none;
+    width: 100%;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #invoice-print,
+  #invoice-print * {
+    visibility: visible !important;
+  }
+  #invoice-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: white;
+    color: black;
+  }
+}

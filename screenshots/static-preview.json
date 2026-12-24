@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8099/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "بشاير الخير",
+      "hasCanvas": false,
+      "bodyTextLen": 1352,
+      "bodyTextHash": "e126e7c0212cc825fda5f77ea291772a8a17dc5249dc364eec8ad8ad35d064f6",
+      "bodyTextPrefix": "بشاير الخير بشاير الخير الرئيسية الكاشير المخزون الآجل المكنة ال",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/static-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "بشاير الخير",
+      "hasCanvas": false,
+      "bodyTextLen": 1327,
+      "bodyTextHash": "6efafa8f2ce19b639765648f6ae340f7990d1f510f729e8cb121f89d4ca0e992",
+      "bodyTextPrefix": "بشاير الخير بشاير الخير · آخر حفظ الآن بشاير الخير كل حركة تُحفظ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/static-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/static-preview.json"
+}

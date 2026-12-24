@@ -1,0 +1,62 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build static SPA
+        run: |
+          if [ -f "vite.static.config.ts" ]; then
+            npx vite build --config vite.static.config.ts
+          else
+            npm run build
+          fi
+
+      - name: Prepare Capacitor Android
+        run: |
+          if ! grep -q "@capacitor/core" package.json; then
+            npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --legacy-peer-deps --no-audit --no-fund
+          fi
+          node scripts/make-apk-entry.mjs
+          test -f dist/index.html
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          chmod +x android/gradlew
+          set +e
+          (cd android && ./gradlew assembleDebug --console=plain --warning-mode=none > /tmp/gradle.log 2>&1)
+          RC=$?
+          set -e
+          if [ $RC -ne 0 ]; then
+            echo "=== GRADLE ERRORS ==="
+            grep -nE "FAILURE:|error:|Execution failed|Caused by:|Manifest merger failed|AAPT:" /tmp/gradle.log | tail -n 60
+            exit $RC
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bashaer-khair-android-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

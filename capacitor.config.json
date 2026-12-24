@@ -1,0 +1,12 @@
+{
+  "appId": "com.bashayer.alkhair",
+  "appName": "بشاير الخير",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
